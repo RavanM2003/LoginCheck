@@ -1,156 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>My Login</title>
-<style>
-  :root{
-    --bg:#0b0b0b;
-    --panel:#111;
-    --muted:#bdbdbd;
-    --accent:#4053ff;
-    --input-bg:#0f0f0f;
-  }
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
-  html,body{height:100%;margin:0;background:var(--bg);color:#fff}
-  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:48px}
-  .card{width:900px;max-width:100%;display:grid;grid-template-columns:1fr 380px;gap:40px;align-items:center}
-  /* left art box */
-  .art{
-    background:linear-gradient(180deg,#070707 0%, #131313 100%);
-    border-radius:18px;
-    padding:34px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    min-height:420px;
-    box-shadow:0 8px 30px rgba(0,0,0,0.6);
-  }
-  .art .stack{
-    width:260px;height:420px;position:relative;
-    transform:rotate(-6deg);
-  }
-  .card-image{
-    position:absolute;inset:0;border-radius:18px;
-    background-image:linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=dc9b21db2f45b49f3a44b4d5b3b2b7a0');
-    background-size:cover;background-position:center;
-    box-shadow:0 20px 40px rgba(0,0,0,0.6);
-  }
-  .decor{position:absolute;right:-36px;bottom:40px;background:linear-gradient(90deg,#ff5a8a,#ffd66b);width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#111}
-  /* form panel */
-  .panel{
-    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-    border-radius:12px;padding:28px;border:1px solid rgba(255,255,255,0.04);
-    box-shadow:0 6px 20px rgba(0,0,0,0.6);
-  }
-  .brand{font-family: 'Georgia', serif;font-size:34px;margin-bottom:12px;color:#fff}
-  .desc{color:var(--muted);margin-bottom:18px;font-size:13px}
-  form{display:flex;flex-direction:column;gap:12px}
-  label{font-size:12px;color:var(--muted);margin-bottom:6px}
-  input[type="text"], input[type="password"]{
-    background:var(--input-bg);border:1px solid rgba(255,255,255,0.06);padding:12px 14px;border-radius:8px;color:#fff;
-    outline:none;font-size:14px;
-  }
-  input::placeholder{color:#7f7f7f}
-  .btn{
-    margin-top:8px;padding:10px 14px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;
-  }
-  .or{display:flex;align-items:center;gap:12px;margin:14px 0; color:var(--muted);font-size:13px}
-  .or hr{flex:1;border:0;border-top:1px solid rgba(255,255,255,0.04)}
-  .small{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
-  .hint{font-size:12px;color:#9aa0ff;padding:8px;border-radius:8px;background:rgba(64,83,255,0.06);border:1px solid rgba(64,83,255,0.06);display:inline-block}
-  .success{color:#b5f5c6;background:rgba(181,245,198,0.06);padding:8px;border-radius:8px;border:1px solid rgba(181,245,198,0.06)}
-  /* responsive */
-  @media (max-width:880px){
-    .card{grid-template-columns:1fr;gap:18px}
-    .panel{order:2}
-    .art{order:1}
-  }
-</style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div class="art" aria-hidden="true">
-        <div class="stack">
-          <div class="card-image"></div>
-          <div class="decor">❤</div>
-        </div>
-      </div>
-
-      <div class="panel" role="main">
-        <div class="brand">MyApp</div>
-        <div class="desc">Enter your username and password to register. This form is private — only invited users.</div>
-
-        <form id="loginForm" autocomplete="off">
-          <div>
-            <label for="username">Username</label>
-            <input id="username" name="username" type="text" placeholder="username" required />
-          </div>
-
-          <div>
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" placeholder="password" required />
-          </div>
-
-          <button class="btn" type="submit">Submit</button>
-        </form>
-
-        <div style="margin-top:12px">
-          <div id="msg" class="small" aria-live="polite"></div>
-        </div>
-
-        <div style="margin-top:18px;text-align:center">
-          <div class="hint">Hosted on Netlify / Vercel • HTTPS recommended</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<script>
-/*
-  IMPORTANT: replace WEBHOOK_URL with your webhook endpoint (Google Apps Script web app URL or Formspree).
-  You can optionally add a secret token to the payload and validate it server-side.
-*/
-const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwG41rqWBRKuEOHl0kRuZUHeZaj2oaIUbBRF6S80zlJCJF1yEUXWlRTRJ0FzIbcNqBj/exec";
-
-const form = document.getElementById('loginForm');
-const msg = document.getElementById('msg');
-
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  msg.textContent = 'Sending...';
-
-  const payload = {
-    username: document.getElementById('username').value.trim(),
-    password: document.getElementById('password').value,
-    ts: new Date().toISOString(),
-    // secret: 'your-secret-token-optional'
-  };
-
-  try {
-    const res = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload),
-      // credentials: 'omit' // usually omit
-    });
-
-    if (!res.ok) {
-      // If using Formspree, they might expect form-encoded POST, change accordingly.
-      throw new Error('Network response was not ok: ' + res.status);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
     }
 
-    msg.innerHTML = '<span class="success">Saved — thank you!</span>';
-    form.reset();
-  } catch (err) {
-    console.error(err);
-    msg.innerHTML = '<span style="color:#ffb4b4">Failed to send — check console and endpoint.</span>';
-  }
-});
-</script>
+    .login-box {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      width: 300px;
+    }
+
+    .login-box h2 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .message {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+    <h2>Register</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Username" required />
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit">Submit</button>
+      <div id="message" class="message"></div>
+    </form>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwG41rqWBRKuEOHl0kRuZUHeZaj2oaIUbBRF6S80zlJCJF1yEUXWlRTRJ0FzIbcNqBj/exec"; // Replace with Apps Script URL
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const messageEl = document.getElementById("message");
+
+      messageEl.textContent = "Sending...";
+      messageEl.style.color = "black";
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} - ${res.statusText}`);
+        }
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+          messageEl.textContent = "✅ Data submitted successfully!";
+          messageEl.style.color = "green";
+          document.getElementById("loginForm").reset();
+        } else {
+          throw new Error(data.message || "Unknown error");
+        }
+
+      } catch (err) {
+        messageEl.textContent = `❌ Error: ${err.message}`;
+        messageEl.style.color = "red";
+        console.error("Request failed:", err);
+      }
+    });
+  </script>
+
 </body>
+
 </html>
